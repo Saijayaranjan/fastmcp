@@ -1,12 +1,17 @@
 # Fast MCP
 
-Give an MCP client access to a project on your machine. Fast MCP serves file, search, Git and optional shell tools from one workspace. The local dashboard shows which folder is active, what clients can do and which tools they have called.
+Connect an MCP client to a folder on your machine. Copy the endpoint from the local dashboard, choose which tools can run, and inspect the calls your client makes. Fast MCP serves file, search, and Git tools with zero runtime package dependencies.
 
-![Fast MCP workspace dashboard](docs/screenshots/desktop.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-dark.png">
+  <img alt="Fast MCP desktop console showing a masked local endpoint, workspace route, permission switches, and recent tool calls" src="docs/screenshots/desktop.png">
+</picture>
+
+[Light desktop](docs/screenshots/desktop.png) · [Dark desktop](docs/screenshots/desktop-dark.png) · [Mobile view](docs/screenshots/phone.png)
 
 ## Start a workspace
 
-Install Node.js 18 or later, then run:
+With Node.js 18 or later installed, run the following commands from a terminal. Replace `/path/to/project` with the folder you want to share.
 
 ```sh
 git clone https://github.com/Saijayaranjan/fastmcp.git
@@ -14,14 +19,14 @@ cd fastmcp
 node fast-mcp.js /path/to/project --no-tunnel
 ```
 
-The dashboard opens in your browser. Choose **Local → Copy link** and paste the endpoint into a local MCP client. The link contains a credential, so keep it private. Fast MCP runs directly from the checkout with zero runtime package dependencies.
+The dashboard opens in your browser. Choose **Local → Copy link** and paste the endpoint into a local MCP client. The link contains a credential, so keep it private.
 
 For a web-hosted client, select **Cloudflare** or **Tailscale Funnel** in the dashboard and copy the **Public** endpoint. Cloudflare quick tunnels receive a new address on restart. Funnel uses your signed-in Tailscale CLI. When a client requests OAuth approval, verify its callback destination and copy a pairing code from the dashboard.
 
 ## Daily controls
 
 - **Change folders** by entering a path, browsing, or opening a recent workspace.
-- **Inspect tools** by pressing `/`, searching by name or description, and expanding an input schema.
+- **Inspect tools** with **Find tool** or the `/` shortcut. Search by name or description, then expand a tool’s input schema.
 - **Review activity** to see tool calls, errors, elapsed times and active sessions. Stop background jobs from the dashboard.
 - **Set permissions** independently for file writes, shell commands and folder access. Shell is off by default. Enabling it gives commands the permissions of your OS account, including access outside the selected folder.
 
