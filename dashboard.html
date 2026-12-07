@@ -12,35 +12,17 @@
 /* Critique · keep the permission rail level with the endpoint, then give the workspace its own rule. */
 :root {
   color-scheme: light dark;
-  --paper: #f2f0e9;
-  --surface: #fbfaf4;
-  --ink: #222923;
-  --muted: #505c51;
-  --rule: #b6bcaf;
-  --green: #28573d;
-  --tint: #dfebdf;
-  --on-green: #fff;
-  --danger: #962e24;
-  --warning: #f8e4db;
-  --scrim: #1a261bb0;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --display: Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --paper: #f5f6f7; --surface: #fff; --ink: #181b20; --muted: #545d67;
+  --rule: #d8dce1; --green: #26392d; --tint: #e9eeeb; --on-green: #fff;
+  --danger: #a8302d; --warning: #fff0ed; --scrim: #10161c99;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: var(--sans); --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --acid: #ceff74; --console: #171b20;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #171d18;
-    --surface: #202822;
-    --ink: #eeeede;
-    --muted: #bbc5b6;
-    --rule: #677467;
-    --green: #aad5ad;
-    --tint: #304437;
-    --on-green: #17281c;
-    --danger: #ffb3a0;
-    --warning: #452a24;
-    --scrim: #000a;
-  }
+  :root { --paper:#101215; --surface:#191c20; --ink:#f2f4f6; --muted:#abb2ba;
+    --rule:#383e45; --green:#d0ecba; --tint:#2b3430; --on-green:#152116;
+    --danger:#ffafa4; --warning:#3b2424; --scrim:#000a; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
@@ -176,6 +158,88 @@ dialog .controls { justify-content: flex-end; flex-wrap: wrap; }
   .workspace .controls { grid-template-columns: 1fr 1fr; }
   #projectPath { grid-column: 1 / -1; }
 }
+
+/* Fast MCP console */
+body { font-size:.94rem; -webkit-font-smoothing:antialiased; }
+.frame { max-width:1220px; padding-inline:clamp(18px,4vw,52px); }
+.topline { min-height:66px; position:relative; }
+.topline::before { content:""; position:absolute; inset:0 calc(50% - 50vw); z-index:-1; background:var(--surface); border-bottom:1px solid var(--rule); }
+.local { font-weight:760; letter-spacing:-.055em; font-size:1.16rem; }
+.mark { display:grid; place-items:center; width:31px; height:31px; background:#20252a; color:var(--acid); border-radius:9px; }
+.mark::before,.mark::after { display:none; }
+.mark svg { width:19px; height:19px; }
+.utilities { display:flex; align-items:center; gap:10px; }
+button { border-radius:7px; font-weight:600; font-size:.82rem; }
+svg { vertical-align:middle; flex:none; }
+#findTool { display:flex; gap:8px; align-items:center; color:var(--muted); }
+kbd { padding:1px 5px; border:1px solid var(--rule); border-radius:4px; font-size:.73rem; }
+.mast { padding:27px 0 23px; align-items:center; }
+.mast .eyebrow { display:flex; align-items:center; gap:6px; color:var(--muted); text-transform:none; letter-spacing:0; font-size:.8rem; font-weight:520; }
+.eyebrow svg { width:14px; height:14px; }
+h1 { font:700 clamp(1.9rem,3vw,2.65rem)/1.12 var(--sans); letter-spacing:-.06em; }
+h2 { font:650 1.1rem/1.3 var(--sans); letter-spacing:-.036em; }
+.status { color:var(--ink); font-size:.79rem; }
+.status #statusText::before { background:#45935b; } .status[data-offline] #statusText::before { background:var(--danger); }
+.workbench { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:22px; border:0; align-items:start; }
+.desk,.rail { display:contents; }
+.workbench section,.register { min-width:0; border:1px solid var(--rule); background:var(--surface); border-radius:13px; padding:20px 22px; }
+.desk section:first-child { grid-column:1/-1; grid-row:1; padding:0; overflow:hidden; }
+.desk section:first-child>.section-head { padding:16px 22px; margin:0; }
+.connection-console { margin:0 12px; display:grid; grid-template-columns:1.16fr 1fr; border-radius:9px; color:#f6f7f8; background:var(--console); }
+.endpoint { padding:21px 20px; min-width:0; background:none; border:0; }
+.endpoint .readout { color:#f1f3f6; padding:5px 0 10px; }
+#mcpUrl { font-size:clamp(.85rem,1.4vw,1.1rem); letter-spacing:-.025em; }
+.scope { gap:0; padding:3px; width:fit-content; background:#252a30; border-radius:6px; }
+.scope button,.scope button[aria-pressed="true"] { min-height:24px; padding:2px 11px; border:0; border-radius:4px; font-size:.73rem; background:none; color:#bec7cf; }
+.scope button[aria-pressed="true"] { background:#434b54; color:white; }
+.endpoint .controls { gap:7px; }
+.endpoint .controls button { min-height:32px; background:#22282e; color:#e6ebef; border-color:#495058; }
+.endpoint .controls button:hover:not(:disabled) { background:#38414b; }
+.endpoint .controls .primary { background:var(--acid); color:#18210f; border-color:var(--acid); }
+.endpoint .controls .primary:hover:not(:disabled) { background:#e4ffb5; }
+.endpoint button:disabled { opacity:.6; }
+#copyEndpoint svg { width:14px; margin-right:4px; }
+.topology { position:relative; display:grid; align-content:center; margin:10px; border-radius:5px; background-image:radial-gradient(#414950 1px,transparent 1px); background-size:14px 14px; }
+.nodes { position:relative; display:flex; justify-content:space-around; padding:14px 0 0; }
+.nodes>div { width:33.333%; text-align:center; color:#d7dde2; }
+.node { display:grid; place-items:center; margin:0 auto 8px; width:42px; height:42px; border:1px solid #586169; border-radius:10px; background:#252b31; }
+.node svg { width:21px; height:21px; }
+.nodes small { color:#ced4db; background:var(--console); padding:1px 4px; font:500 .72rem var(--mono); }
+.circuit { position:absolute; top:calc(50% - 7px); height:1px; left:16%; right:16%; border-top:1px dashed #6d7882; }
+.topology[data-ready] .circuit { border-top:1px solid #a3c878; }
+.topology[data-ready] .hub { border-color:var(--acid); color:var(--acid); background:#293323; }
+.provider,.clients,#connectionMessage,#tunError { margin-inline:22px; }
+.provider { display:inline-flex; gap:5px; margin-top:13px; margin-bottom:13px; }
+.provider button { min-height:28px; padding:2px 9px; font-size:.75rem; background:transparent; }
+.provider button[aria-pressed="true"] { color:var(--ink); background:var(--paper); border-color:var(--muted); }
+.clients { display:inline-flex; gap:12px; margin-block:0 8px; }
+.clients a { color:var(--muted); text-decoration:none; font-size:.75rem; }
+.clients a::after { content:"↗"; margin-left:3px; }
+.workspace { grid-row:2; grid-column:1; }
+.rail section:first-child { grid-row:2; grid-column:2; }
+.rail .register { grid-column:1/-1; }
+.counts dd { font:650 1.65rem/1.1 var(--sans); letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+.counts { padding:14px 0; }
+.policy { padding:.65rem 0; } .policy:first-child { border-top:0; padding-top:.1rem; } .policy:last-child { border-bottom:0; }
+.policy label { font-size:.88rem; } .policy p, .recent-path code { font-size:.78rem; }
+.policy input:checked { background:#374d35; border-color:#374d35; }
+.policy input:checked::before { background:var(--acid); }
+#recent button { border-radius:0; padding:7px 0; }
+.recent-path { text-align:left; } .recent-path code { overflow-wrap:anywhere; }
+#recent button:last-child { border-color:var(--rule); }
+#projectPath,#toolSearch { border-radius:7px; }
+#jobsCard { margin-top:20px; } .footer { margin-top:20px; }
+dialog { border-radius:14px; } summary { color:var(--ink); }
+@media(max-width:760px) {
+ .workbench { grid-template-columns:1fr; gap:12px; }
+ .workspace,.rail section:first-child { grid-column:1; grid-row:auto; }
+ .workbench section,.register { padding:16px; }
+ .connection-console { grid-template-columns:1fr; } .topology { margin:0 12px 12px; min-height:98px; }
+ .mast { display:flex; padding:19px 0; } .status { text-align:right; }
+ .endpoint { padding:16px 14px; } .section-head { margin-bottom:.75rem; }
+ .scope { margin-bottom:.4rem; } .provider,.clients { margin-inline:15px; }
+}
+@media(max-width:420px) { .utilities { gap:3px; } #findTool kbd { display:none; } .status small { display:block; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -186,12 +250,12 @@ dialog .controls { justify-content: flex-end; flex-wrap: wrap; }
 <div class="frame">
   <header>
     <div class="topline">
-      <span class="local"><span class="mark" aria-hidden="true"></span>Fast MCP</span>
-      <button class="quiet-button" id="helpButton" type="button">Setup help</button>
+      <span class="local"><span class="mark" aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2H5L2 13h6l-2 9L22 8h-9l2-6z" fill="currentColor" stroke="none"/></svg></span>Fast MCP</span>
+      <div class="utilities"><button id="findTool" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></svg> Find tool <kbd>/</kbd></button><button class="quiet-button" id="helpButton" type="button">Setup help</button></div>
     </div>
     <div class="mast">
       <div>
-        <p class="eyebrow">Project workspace</p>
+        <p class="eyebrow"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5.5A1.5 1.5 0 0 1 4.5 4h5l2.5 3h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg> Workspace</p>
         <h1 id="activeProject">Connecting…</h1>
       </div>
       <div class="status" id="statusLine" role="status"><span id="statusText">Connecting</span><small id="statusDetail"></small></div>
@@ -203,19 +267,28 @@ dialog .controls { justify-content: flex-end; flex-wrap: wrap; }
     <div class="workbench">
       <div class="desk">
         <section aria-labelledby="connectionHeading">
-          <div class="section-head"><h2 id="connectionHeading">Connection</h2><span class="secondary" id="endpointStatus">Checking tunnel</span></div>
-          <div class="route"><span>This folder</span><i aria-hidden="true"></i><span id="routeProvider">Tunnel</span><i aria-hidden="true"></i><span>MCP client</span></div>
-          <div class="endpoint">
-            <div class="scope" role="group" aria-label="Endpoint type">
-              <button id="publicEndpoint" type="button" aria-pressed="true">Public</button>
-              <button id="localEndpoint" type="button" aria-pressed="false">Local</button>
+          <div class="section-head"><h2 id="connectionHeading">Connection endpoint</h2><span class="secondary" id="endpointStatus">Checking tunnel</span></div>
+          <div class="connection-console">
+            <div class="endpoint">
+              <div class="scope" role="group" aria-label="Endpoint type">
+                <button id="localEndpoint" type="button" aria-pressed="false">Local</button>
+                <button id="publicEndpoint" type="button" aria-pressed="true">Public</button>
+              </div>
+              <div class="readout"><code id="mcpUrl">Waiting for an endpoint</code></div>
+              <div class="controls">
+                <button class="primary" id="copyEndpoint" type="button" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg> Copy link</button>
+                <button id="revealEndpoint" type="button" aria-controls="mcpUrl" aria-pressed="false" disabled>Reveal link</button>
+                <button id="copyPairing" type="button" disabled>Copy pairing code</button>
+              </div>
             </div>
-            <div class="readout"><code id="mcpUrl">Waiting for a tunnel endpoint</code></div>
-            <div class="controls">
-              <button class="primary" id="copyEndpoint" type="button" disabled>Copy link</button>
-              <button id="revealEndpoint" type="button" aria-controls="mcpUrl" aria-pressed="false" disabled>Reveal link</button>
-              <button id="copyPairing" type="button" disabled>Copy pairing code</button>
-            </div>
+            <figure class="topology" aria-label="Connection route">
+              <div class="circuit" aria-hidden="true"><i></i><b></b><i></i></div>
+              <div class="nodes">
+                <div><span class="node"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5.5A1.5 1.5 0 0 1 4.5 4h5l2.5 3h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></span><small>Workspace</small></div>
+                <div><span class="node hub"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2H5L2 13h6l-2 9L22 8h-9l2-6z" fill="currentColor" stroke="none"/></svg></span><small id="routeProvider">Transport</small></div>
+                <div><span class="node"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m6.5 9 3 3-3 3m6 0h4"/></svg></span><small>MCP client</small></div>
+              </div>
+            </figure>
           </div>
           <output class="feedback" id="connectionMessage"></output>
           <div class="provider" role="group" aria-label="Tunnel provider">
@@ -232,7 +305,7 @@ dialog .controls { justify-content: flex-end; flex-wrap: wrap; }
           </nav>
         </section>
         <section class="workspace" aria-labelledby="workspaceHeading">
-          <div class="section-head"><h2 id="workspaceHeading">Workspace</h2></div>
+          <div class="section-head"><h2 id="workspaceHeading">Project folder</h2></div>
           <form id="workspaceForm">
             <label class="secondary" for="projectPath">Project folder</label>
             <div class="controls">
@@ -384,6 +457,7 @@ function renderEndpoint() {
   if (code.textContent !== label) code.textContent = label;
   byId('publicEndpoint').setAttribute('aria-pressed', String(endpointType === 'public'));
   byId('localEndpoint').setAttribute('aria-pressed', String(endpointType === 'local'));
+  document.querySelector('.topology').toggleAttribute('data-ready', Boolean(endpoint));
   const status = endpoint ? 'Ready to copy' : 'Awaiting endpoint';
   byId('endpointStatus').textContent = status;
   byId('copyPairing').disabled = !online || pending.has('pairing');
@@ -615,6 +689,7 @@ function changeProject(path) {
   return mutate('workspace', 'set-project', { path }, 'msg', 'Workspace updated.', acceptProject);
 }
 
+byId('findTool').addEventListener('click', () => { byId('toolsInspector').open = true; toolSearch.focus(); });
 toolSearch.addEventListener('input', renderTools);
 document.addEventListener('keydown', event => {
   const target = event.target;

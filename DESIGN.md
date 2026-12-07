@@ -1,26 +1,16 @@
-# Fast MCP dashboard
+# Fast MCP console
 
-Fast MCP is a private local workbench for people connecting web AI clients to a project folder. The dashboard’s main job is to make the connection URL easy to copy and the access it grants easy to inspect. It uses the existing Node server, a standalone HTML file, native controls, and the current local admin API.
+The first screen answers three questions in order. Which project is open? Which endpoint can I copy? What access will that connection grant?
 
-## Direction
+## Composition
 
-| Concept | Anchor | Signature | Originality / fit / feasibility / portability (lower is better) |
-| --- | --- | --- | --- |
-| Patch bay | Two tunnel providers lead to one credentialed MCP endpoint | A dedicated endpoint strip with local-to-client context | 4 / 5 / 5 / 2 |
-| Folder ledger | Folder selection changes the root of tool access | Current path and recents on a continuous ruled ledger | 3 / 4 / 5 / 3 |
-| Permission desk | Three switches describe distinct access boundaries | Read, execution, and filesystem scope as a lined register | 4 / 4 / 5 / 3 |
+The header carries a compact lightning mark, tool search and setup help. The workspace name anchors the page. A full-width graphite console pairs the masked endpoint with a diagram of its route from the workspace through the selected transport to a client. A solid lime line means the selected endpoint is available to copy. It does not indicate a connected client. The activity section reports actual sessions.
 
-The patch bay leads because connecting the client is the first task and permissions remain legible alongside it. Its signature is the endpoint readout and the compact path from this folder through the tunnel to the client. A warm paper palette and a compact serif workspace name give the workbench a recognizable silhouette.
+Folder selection and permission controls sit together below the console. The tool catalog and history expand in a full-width activity area. On a phone the route sits below the copy controls, and the two settings panels stack.
 
-## System
+## Materials and interaction
 
-- The light palette uses paper `#f2f0e9`, surface `#fbfaf4`, ink `#222923`, muted ink `#505c51`, rules `#b6bcaf`, and green `#28573d`. Dark mode uses corresponding high-contrast roles.
-- Georgia gives the title its voice. System UI is the operating face, with the system monospace stack reserved for machine values. These local faces release the app from network font requests.
-- The desktop grid pairs the connection/workspace column with the permissions column. Section headers, captions, and rules follow the same alignment. Activity and its tool inspector sit below permissions. Background jobs use a full-width register. Phone layouts stack those regions and preserve direct access to the endpoint.
-- Controls have square corners with a small radius where grip or selection benefits from one. The surface stays still at idle. Controls briefly press inward on activation, with reduced-motion preferences respected.
-- Existing connector destinations, tunnel methods, settings, workspace controls, and jobs remain available. Setup help is available on demand. Counts and activity use server data.
-- Endpoint credentials are masked by default. Reveal is explicit and clears when the URL changes or the document becomes hidden. Copy uses the complete endpoint.
-- Public and loopback views share the credential readout. First-time OAuth pairing codes go directly to the clipboard. Available tools and recent calls are expandable.
-- The tool inspector searches names and descriptions. Press / to move focus to it and expand an input schema when you need the full shape of a call.
-
-The linked mark identifies Fast MCP. The project name takes the largest type because it tells the operator which folder the next tool call will affect. The connection strip uses the accent color for the route and leaves credentials masked.
+- Use the system sans-serif stack for the interface and system monospace for endpoints, schemas, paths and route labels. The app loads no remote font files.
+- Light appearance uses cool gray behind white panels. Dark appearance uses neutral graphite surfaces. Lime identifies the connection action and selected transport in the diagram. Error messages have their own red treatment.
+- Use compact segmented controls for endpoint scope, switches for permissions, and native dialogs for setup and access confirmation. Reveal is explicit. Copying a pairing code keeps the value off screen.
+- Find tool and the slash shortcut both open the catalog and focus its search field. Focus rings, native keyboard behavior and reduced-motion support apply throughout.
