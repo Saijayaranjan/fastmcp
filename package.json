@@ -1,0 +1,44 @@
+{
+  "bin": {
+    "fast-mcp": "fast-mcp.js"
+  },
+  "bugs": {
+    "url": "https://github.com/Saijayaranjan/fastmcp/issues"
+  },
+  "description": "Connect AI clients to a local project through a permission-controlled MCP workbench.",
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://github.com/Saijayaranjan/fastmcp",
+  "license": "MIT",
+  "main": "fast-mcp.js",
+  "name": "@saijayaranjan/fastmcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Saijayaranjan/fastmcp.git"
+  },
+  "scripts": {
+    "start": "node fast-mcp.js",
+    "test": "node --test",
+    "bench": "node benchmarks/performance.js",
+    "bench:launch": "node scripts/bench-launch.mjs",
+    "test:ui": "node scripts/check-ui.cjs"
+  },
+  "version": "2.3.1",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.2"
+  },
+  "files": [
+    "fast-mcp.js",
+    "fast-mcp.bat",
+    "server.js",
+    "dashboard.html",
+    "docs",
+    "DESIGN.md",
+    "benchmarks/README.md"
+  ],
+  "maintainers": [
+    "Saijayaranjan"
+  ]
+}

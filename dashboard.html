@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Manage the workspace, tunnel, and permissions for your local Fast MCP server.">
+<meta name="robots" content="noindex,nofollow">
+<title>Fast MCP | Local dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+/* Hallmark · v2.0.0 · scope: app · redesign: full · genre: modern-minimal · shape: workbench · theme: custom · signature: credentialed endpoint readout */
+/* Critique · keep the permission rail level with the endpoint, then give the workspace its own rule. */
+:root {
+  color-scheme: light dark;
+  --paper: #f2f0e9;
+  --surface: #fbfaf4;
+  --ink: #222923;
+  --muted: #505c51;
+  --rule: #b6bcaf;
+  --green: #28573d;
+  --tint: #dfebdf;
+  --on-green: #fff;
+  --danger: #962e24;
+  --warning: #f8e4db;
+  --scrim: #1a261bb0;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171d18;
+    --surface: #202822;
+    --ink: #eeeede;
+    --muted: #bbc5b6;
+    --rule: #677467;
+    --green: #aad5ad;
+    --tint: #304437;
+    --on-green: #17281c;
+    --danger: #ffb3a0;
+    --warning: #452a24;
+    --scrim: #000a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+[hidden] { display: none !important; }
+h1, h2, p, dl, dd { margin: 0; }
+h1, h2 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+h1 { font: 400 clamp(2.6rem, 4.4vw, 4rem)/1 var(--display); letter-spacing: -.06em; margin-left: -.06em; }
+h2 { font: 400 2rem/1.15 var(--display); letter-spacing: -.045em; }
+a { color: var(--green); text-underline-offset: .18em; }
+small, .secondary { font-size: .84rem; color: var(--muted); }
+code, .readout { font: .86rem/1.5 var(--mono); overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.frame { max-width: 1260px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 56px); }
+.skip { position: absolute; left: 1rem; top: 1rem; padding: .55rem .85rem; background: var(--surface); z-index: 2; }
+.skip:not(:focus) { transform: translateY(-180%); }
+.topline, .mast, .section-head, .controls, .route, .provider, .footer { display: flex; align-items: center; gap: .75rem; }
+.topline, .mast, .section-head, .footer { justify-content: space-between; }
+.topline { min-height: 48px; border-bottom: 1px solid var(--rule); }
+.local { font-size: .86rem; font-weight: 650; }
+.local { display:inline-flex; align-items:center; gap:.6rem; letter-spacing:-.03em; font-size:1rem; }
+.mark { display:inline-block; width:25px; height:25px; background:var(--green); position:relative; border-radius:4px; }
+.mark::before,.mark::after { content:""; position:absolute; width:7px; height:10px; border:2px solid var(--on-green); border-radius:5px; transform:rotate(40deg); }
+.mark::before { top:3px; right:5px; } .mark::after { bottom:3px; left:5px; }
+.mast .eyebrow { margin:0 0 .35rem; font-size:.68rem; text-transform:uppercase; font-weight:650; letter-spacing:.13em; }
+.status #statusText::before { content:""; display:inline-block; margin-right:.45rem; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.mast { align-items: end; padding: clamp(1rem, 2.6vw, 1.55rem) 0 1.1rem; }
+.mast p { margin-top: .6rem; color: var(--muted); overflow-wrap: anywhere; }
+#activeProject { color: var(--ink); }
+.status { color: var(--green); font-size: .9rem; font-weight: 720; text-align: right; font-variant-numeric: tabular-nums; }
+.status[data-offline] { color: var(--danger); }
+.status small { display: block; font-weight: 450; }
+.workbench { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); border-block: 1px solid var(--rule); align-items: stretch; }
+.workbench section, .register { padding-block: 1.3rem 1.5rem; }
+.desk { min-width: 0; padding-right: clamp(1rem, 3vw, 2.2rem); }
+.rail { min-width: 0; padding-left: clamp(1rem, 3vw, 2.2rem); border-left: 1px solid var(--rule); }
+.workspace, .register + .register, .rail .register { border-top: 1px solid var(--rule); }
+.section-head { margin-bottom: .9rem; }
+.route { flex-wrap: wrap; color: var(--green); background: var(--green); color:var(--on-green); padding: .64rem .8rem; font-size: .82rem; font-weight: 650; }
+.route i { position: relative; flex: .3 1 15px; max-width: 2rem; height: 1px; background: currentColor; }
+.route i::after { content: ""; position: absolute; inset: -2px 0 auto auto; width: 4px; height: 4px; border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg); }
+.endpoint { display: block; background: var(--surface); border: 1px solid var(--rule); border-top: 0; padding: .78rem; }
+.endpoint .controls { margin-top: .65rem; flex-wrap: wrap; }
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .65rem; }
+.scope button { min-height: 30px; }
+.scope button[aria-pressed="true"] { background: var(--tint); border-color: var(--green); color: var(--green); }
+.tool-list { margin: .1rem 0 0; padding-left: 1.25rem; }
+.tool-list li { margin: .6rem 0; }
+.tool-search { display: grid; gap: .25rem; margin-block: .6rem; max-width: 28rem; }
+.tool-search input { min-height: 36px; }
+.tool-schema { margin-top: .25rem; }
+.tool-schema summary { font-size: .84rem; }
+.tool-schema pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); padding: .6rem; border: 1px solid var(--rule); }
+kbd { font-family: var(--mono); }
+.readout { color: var(--ink); user-select: text; min-height: 1.4em; }
+.provider { flex-wrap: wrap; margin-top: .85rem; }
+button, input { font: inherit; }
+button { border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); background: var(--surface); min-height: 36px; padding: .34rem .72rem; cursor: pointer; font-size: .85rem; font-weight: 650; transition: transform 130ms ease, background-color 130ms ease; }
+button:hover:not(:disabled) { background: var(--tint); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { background: var(--paper); color: var(--muted); border-color: var(--rule); cursor: not-allowed; }
+.primary { color: var(--on-green); background: var(--green); border-color: var(--green); }
+.primary:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+.quiet-button { background: none; border-color: transparent; }
+.quiet-button:hover, .clients a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.provider button[aria-pressed="true"] { background: var(--tint); border-color: var(--green); color: var(--green); }
+.clients { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .1rem; margin-top: .85rem; }
+.clients a, .footer a { display: inline-flex; min-height: 30px; align-items: center; font-size: .84rem; }
+.clients a:hover, .footer a:hover { color: var(--ink); }
+.workspace form { display: grid; gap: .4rem; }
+.workspace .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .4rem; }
+#projectPath, #toolSearch { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); padding: .46rem .6rem; min-width: 0; }
+#recent { list-style: none; margin: .3rem 0 0; padding: 0; }
+#recent button { display: flex; width: 100%; align-items: center; justify-content: space-between; text-align: left; gap: .8rem; background: none; border: 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+#recent button:hover { background: var(--tint); }
+#recent small { flex-shrink: 0; }
+.recent-path { display: grid; gap: .1rem; min-width: 0; }
+.recent-path code { color: var(--muted); font-size: .76rem; }
+.recents-label { margin-top: .8rem; }
+.feedback { display: block; margin-top: .45rem; font-size: .84rem; color: var(--green); }
+.feedback:empty { display: none; }
+.feedback[data-error], .alert { color: var(--danger); }
+.alert { background: var(--warning); border: 1px solid var(--danger); padding: .7rem .85rem; margin: .65rem 0; }
+.policy-list { margin: 0; padding: 0; list-style: none; }
+.policy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding: .72rem 0; border-top: 1px solid var(--rule); }
+.policy:last-child { border-bottom: 1px solid var(--rule); }
+.policy label { font-weight: 680; }
+.policy p { grid-column: 1; }
+.policy input {
+  grid-column: 2; grid-row: 1 / span 2; margin: 0; inline-size: 44px; block-size: 26px;
+  display: grid; align-items: center; appearance: none; padding: 4px; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: 14px; background: var(--surface);
+}
+.policy input::before {
+  content: ""; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--muted);
+  transition: transform 130ms ease;
+}
+.policy input:checked { background: var(--green); border-color: var(--green); }
+.policy input:checked::before { transform: translateX(16px); background: var(--on-green); }
+.policy input:hover:not(:disabled) { border-color: var(--ink); }
+.policy input:disabled { opacity: .65; cursor: not-allowed; }
+@media (forced-colors: active) {
+  .policy input { appearance: auto; padding: 0; }
+  .policy input::before { content: none; }
+}
+.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; border-block: 1px solid var(--rule); padding-block: .8rem; }
+.counts > div { display: flex; flex-direction: column; }
+.counts > div:not(:first-child) { border-left: 1px solid var(--rule); padding-left: .7rem; }
+.counts dd { order: -1; font: 400 2rem/1.05 var(--display); }
+.counts dt { color: var(--muted); font-size: .8rem; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+details { margin-top: .8rem; }
+summary { cursor: pointer; padding-block: .3rem; color: var(--green); font-weight: 650; }
+summary:hover { text-decoration: underline; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: .86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .45rem .45rem .45rem 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; }
+.calls-table th:nth-child(2), .jobs-table th:nth-child(2) { width: 36%; }
+.jobs-table th:nth-child(4), .calls-table th:nth-child(4) { width: 18%; }
+.footer { border-top: 1px solid var(--rule); flex-wrap: wrap; padding: .7rem 0 1.2rem; }
+dialog { max-width: min(520px, calc(100% - 36px)); background: var(--surface); color: var(--ink); border: 1px solid var(--rule); padding: 1.4rem; }
+dialog::backdrop { background: var(--scrim); }
+dialog p { margin-block: .75rem; }
+dialog .controls { justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .desk, .rail { padding-inline: 0; }
+  .rail { border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media (max-width: 410px) {
+  .mast { display: block; }
+  .status { text-align: left; margin-top: .6rem; }
+  .status small { display: inline; margin-left: .25rem; }
+  .workspace .controls { grid-template-columns: 1fr 1fr; }
+  #projectPath { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to dashboard</a>
+<div class="frame">
+  <header>
+    <div class="topline">
+      <span class="local"><span class="mark" aria-hidden="true"></span>Fast MCP</span>
+      <button class="quiet-button" id="helpButton" type="button">Setup help</button>
+    </div>
+    <div class="mast">
+      <div>
+        <p class="eyebrow">Project workspace</p>
+        <h1 id="activeProject">Connecting…</h1>
+      </div>
+      <div class="status" id="statusLine" role="status"><span id="statusText">Connecting</span><small id="statusDetail"></small></div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="alert">Enable JavaScript to manage this local server.</p></noscript>
+    <p class="alert" id="jailWarn" role="status" hidden><strong>Folder jail is disabled.</strong> Connected clients can access files outside the project folder. File and shell access still depend on the settings below.</p>
+    <div class="workbench">
+      <div class="desk">
+        <section aria-labelledby="connectionHeading">
+          <div class="section-head"><h2 id="connectionHeading">Connection</h2><span class="secondary" id="endpointStatus">Checking tunnel</span></div>
+          <div class="route"><span>This folder</span><i aria-hidden="true"></i><span id="routeProvider">Tunnel</span><i aria-hidden="true"></i><span>MCP client</span></div>
+          <div class="endpoint">
+            <div class="scope" role="group" aria-label="Endpoint type">
+              <button id="publicEndpoint" type="button" aria-pressed="true">Public</button>
+              <button id="localEndpoint" type="button" aria-pressed="false">Local</button>
+            </div>
+            <div class="readout"><code id="mcpUrl">Waiting for a tunnel endpoint</code></div>
+            <div class="controls">
+              <button class="primary" id="copyEndpoint" type="button" disabled>Copy link</button>
+              <button id="revealEndpoint" type="button" aria-controls="mcpUrl" aria-pressed="false" disabled>Reveal link</button>
+              <button id="copyPairing" type="button" disabled>Copy pairing code</button>
+            </div>
+          </div>
+          <output class="feedback" id="connectionMessage"></output>
+          <div class="provider" role="group" aria-label="Tunnel provider">
+            <span class="secondary">Tunnel</span>
+            <button id="tunCloudflare" type="button" aria-pressed="false" disabled>Cloudflare</button>
+            <button id="tunFunnel" type="button" aria-pressed="false" disabled>Tailscale Funnel</button>
+            <button id="tunNone" type="button" aria-pressed="false" disabled>Local only</button>
+          </div>
+          <p class="feedback" id="tunError" data-error role="status"></p>
+          <nav class="clients" aria-label="Client setup">
+            <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Claude setup</a>
+            <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT setup</a>
+            <a href="https://support.google.com/gemini/answer/17209137" target="_blank" rel="noopener noreferrer">Gemini setup</a>
+          </nav>
+        </section>
+        <section class="workspace" aria-labelledby="workspaceHeading">
+          <div class="section-head"><h2 id="workspaceHeading">Workspace</h2></div>
+          <form id="workspaceForm">
+            <label class="secondary" for="projectPath">Project folder</label>
+            <div class="controls">
+              <input class="readout" id="projectPath" name="path" type="text" spellcheck="false" autocomplete="off" required disabled>
+              <button id="applyProject" type="submit" disabled>Open folder</button>
+              <button id="pickBtn" type="button" disabled>Browse</button>
+            </div>
+          </form>
+          <output class="feedback" id="msg"></output>
+          <p class="secondary recents-label" id="recentsLabel">Recent folders</p>
+          <ul id="recent" aria-labelledby="recentsLabel"></ul>
+        </section>
+      </div>
+      <aside class="rail" aria-labelledby="permissionsHeading">
+        <section>
+          <div class="section-head"><h2 id="permissionsHeading">Permissions</h2></div>
+          <ul class="policy-list">
+            <li class="policy">
+              <label for="togReadOnly">Read-only mode</label>
+              <p class="secondary" id="readOnlyHelp">Block writes and edits from file tools.</p>
+              <input id="togReadOnly" role="switch" type="checkbox" aria-describedby="readOnlyHelp" disabled>
+            </li>
+            <li class="policy">
+              <label for="togDisableShell">Disable shell</label>
+              <p class="secondary" id="shellHelp">Block commands and background jobs.</p>
+              <input id="togDisableShell" role="switch" type="checkbox" aria-describedby="shellHelp" disabled>
+            </li>
+            <li class="policy">
+              <label for="togSkipJail">Disable folder jail</label>
+              <p class="secondary" id="jailHelp">Allow access beyond the project folder.</p>
+              <input id="togSkipJail" role="switch" type="checkbox" aria-describedby="jailHelp" disabled>
+            </li>
+          </ul>
+          <output class="feedback" id="settingsMessage"></output>
+        </section>
+        <section class="register" aria-labelledby="activityHeading">
+          <div class="section-head"><h2 id="activityHeading">Activity</h2><small id="stUptime"></small></div>
+          <dl class="counts">
+            <div><dt>Calls</dt><dd id="stCalls">…</dd></div>
+            <div><dt>Errors</dt><dd id="stErrors">…</dd></div>
+            <div><dt>MCP sessions</dt><dd id="stSessions">…</dd></div>
+            <div><dt>Registered tools</dt><dd id="stTools">…</dd></div>
+          </dl>
+          <details id="toolsInspector">
+            <summary>Available tools</summary>
+            <div class="tool-search">
+              <label class="secondary" for="toolSearch">Search tools <kbd>/</kbd></label>
+              <input id="toolSearch" type="search" placeholder="Tool name or description" autocomplete="off">
+            </div>
+            <p class="secondary" id="toolsEmpty">Waiting for tool data.</p>
+            <ul class="tool-list" id="toolsList"></ul>
+          </details>
+          <details>
+            <summary>Recent tool calls</summary>
+            <p class="secondary" id="callsEmpty">Waiting for activity data.</p>
+            <table class="calls-table" id="callsTable" aria-label="Recent tool calls" hidden>
+              <thead><tr><th scope="col">Time</th><th scope="col">Tool</th><th scope="col">Result</th><th scope="col">Elapsed</th></tr></thead>
+              <tbody id="callsBody"></tbody>
+            </table>
+          </details>
+        </section>
+      </aside>
+    </div>
+    <section class="register" id="jobsCard" aria-labelledby="jobsHeading" hidden>
+      <div class="section-head"><h2 id="jobsHeading">Background jobs</h2></div>
+      <table class="jobs-table" aria-labelledby="jobsHeading">
+        <thead><tr><th scope="col">Job</th><th scope="col">Command</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody id="jobsBody"></tbody>
+      </table>
+      <output class="feedback" id="jobsMessage"></output>
+    </section>
+  </main>
+  <footer class="footer"><small>Fast MCP</small><small>Press <kbd>/</kbd> to find a tool</small></footer>
+</div>
+<dialog id="introCard" aria-labelledby="introHeading">
+  <h2 id="introHeading">Connect your client</h2>
+  <p>Copy the MCP link, open your client’s connector settings, and add it as a custom MCP server. Keep the link private. It contains a credential for this server.</p>
+  <p>The client can work with files in the selected folder. Shell is off by default. Review the permissions before allowing local commands or access beyond the folder.</p>
+  <form method="dialog" class="controls"><button class="primary" autofocus>Done</button></form>
+</dialog>
+<dialog id="jailDialog" aria-labelledby="jailHeading">
+  <h2 id="jailHeading">Disable folder jail?</h2>
+  <p>Connected clients will be able to access files beyond this project folder. Existing read-only and shell settings still apply.</p>
+  <form method="dialog" class="controls">
+    <button value="cancel" autofocus>Cancel</button><button value="confirm">Disable folder jail</button>
+  </form>
+</dialog>
+<script>
+'use strict';
+
+const adminHeader = { 'X-Easy-Mcp-Admin': '__EASY_MCP_ADMIN__' };
+const byId = id => document.getElementById(id);
+const controls = {
+  readOnly: byId('togReadOnly'),
+  disableShell: byId('togDisableShell'),
+  skipJail: byId('togSkipJail')
+};
+const providerNames = { cloudflare: 'Cloudflare', funnel: 'Tailscale Funnel' };
+const providerButtons = { cloudflare: byId('tunCloudflare'), funnel: byId('tunFunnel'), none: byId('tunNone') };
+const pathInput = byId('projectPath');
+const toolSearch = byId('toolSearch');
+const jailDialog = byId('jailDialog');
+const pending = new Set();
+const stopButtons = new Map();
+const renderKeys = new Map();
+let model;
+let online = false;
+let revealed = false;
+let endpointType = 'public';
+let editingPath = false;
+let requestVersion = 0;
+
+async function request(path, body) {
+  const options = { headers: adminHeader, cache: 'no-store' };
+  if (body !== undefined) {
+    options.method = 'POST';
+    options.headers = { ...adminHeader, 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch('/api/' + path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'The server returned an error.');
+  return data;
+}
+
+function message(id, value = '', error = false) {
+  const output = byId(id);
+  output.toggleAttribute('data-error', error);
+  if (output.textContent !== value) output.textContent = value;
+}
+
+function currentEndpoint() {
+  if (!online) return null;
+  if (endpointType === 'local') return model?.localMcpUrl;
+  return pending.has('tunnel') ? null : model?.mcpUrl;
+}
+
+function renderEndpoint() {
+  const endpoint = currentEndpoint();
+  const code = byId('mcpUrl');
+  let label = 'Local endpoint unavailable';
+  if (endpointType === 'public') {
+    label = pending.has('tunnel') ? 'Switching tunnel…' : 'No public tunnel endpoint available';
+  }
+  if (endpoint) {
+    const url = new URL(endpoint);
+    label = revealed ? endpoint : url.origin + '/mcp' + (url.pathname.endsWith('/mcp') && !url.search ? '' : '/••••••••');
+  }
+  if (code.textContent !== label) code.textContent = label;
+  byId('publicEndpoint').setAttribute('aria-pressed', String(endpointType === 'public'));
+  byId('localEndpoint').setAttribute('aria-pressed', String(endpointType === 'local'));
+  const status = endpoint ? 'Ready to copy' : 'Awaiting endpoint';
+  byId('endpointStatus').textContent = status;
+  byId('copyPairing').disabled = !online || pending.has('pairing');
+  byId('copyEndpoint').disabled = !endpoint;
+  const reveal = byId('revealEndpoint');
+  reveal.disabled = !endpoint;
+  reveal.textContent = revealed ? 'Hide link' : 'Reveal link';
+  reveal.setAttribute('aria-pressed', String(revealed));
+}
+
+function renderControls() {
+  renderEndpoint();
+  for (const [mode, button] of Object.entries(providerButtons)) {
+    const selected = model?.tunnelMode === mode;
+    button.disabled = !online || pending.has('tunnel');
+    button.setAttribute('aria-pressed', String(selected));
+    const label = providerNames[mode] || 'Local only';
+    button.textContent = selected && model.tunnelError ? 'Retry ' + label : label;
+  }
+  byId('routeProvider').textContent = endpointType === 'local' ? 'Loopback' : providerNames[model?.tunnelMode] || 'Tunnel';
+  pathInput.disabled = !online;
+  const workspaceBusy = !online || pending.has('workspace');
+  byId('applyProject').disabled = workspaceBusy;
+  byId('pickBtn').disabled = workspaceBusy;
+  for (const button of byId('recent').querySelectorAll('button')) button.disabled = workspaceBusy;
+  for (const [key, input] of Object.entries(controls)) {
+    input.disabled = !online || pending.has(key) || (key === 'skipJail' && jailDialog.open);
+    if (model && !pending.has(key)) input.checked = model[key];
+  }
+  for (const [id, button] of stopButtons) {
+    button.disabled = !online || pending.has('job:' + id);
+  }
+}
+
+function renderChanged(id, data, makeNodes) {
+  const key = JSON.stringify(data);
+  if (renderKeys.get(id) === key) return;
+  renderKeys.set(id, key);
+  byId(id).replaceChildren(...makeNodes(data));
+}
+
+function row(...values) {
+  const entry = document.createElement('tr');
+  for (const value of values) {
+    const cell = entry.insertCell();
+    cell.append(value);
+  }
+  return entry;
+}
+
+function mono(value) {
+  const code = document.createElement('code');
+  code.textContent = value;
+  return code;
+}
+
+function folderName(path) {
+  return path.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || path;
+}
+
+function recentEntries({ paths, active }) {
+  return paths.map(path => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = path;
+    const pathLabel = document.createElement('span');
+    pathLabel.className = 'recent-path';
+    const name = document.createElement('strong');
+    name.textContent = folderName(path);
+    pathLabel.append(name, mono(path));
+    button.append(pathLabel);
+    if (path === active) {
+      const marker = document.createElement('small');
+      marker.textContent = 'Current';
+      button.setAttribute('aria-current', 'true');
+      button.append(marker);
+    }
+    button.addEventListener('click', () => changeProject(path));
+    li.append(button);
+    return li;
+  });
+}
+
+function jobRows(jobs) {
+  stopButtons.clear();
+  return jobs.map(job => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Stop';
+    button.setAttribute('aria-label', 'Stop job ' + job.id);
+    button.addEventListener('click', () => mutate('job:' + job.id, 'stop-job', { id: job.id }, 'jobsMessage', 'Job stopped.'));
+    if (job.status === 'running') stopButtons.set(job.id, button);
+    return row(mono(job.id), mono(job.command), String(job.status), job.status === 'running' ? button : '');
+  });
+}
+
+function formatUptime(seconds) {
+  if (seconds < 60) return seconds + 's';
+  if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's';
+  return Math.floor(seconds / 3600) + 'h ' + Math.floor((seconds % 3600) / 60) + 'm';
+}
+
+function renderTools() {
+  if (!model) return;
+  const query = toolSearch.value.trim().toLowerCase();
+  const tools = model.tools || model.toolNames.map(name => ({ name }));
+  const matches = tools.filter(tool => (tool.name + ' ' + (tool.description || '')).toLowerCase().includes(query));
+  byId('toolsEmpty').hidden = !!matches.length;
+  byId('toolsEmpty').textContent = tools.length ? 'No matching tools.' : 'No tools are available under the current permissions.';
+  renderChanged('toolsList', matches, items => items.map(tool => {
+    const item = document.createElement('li');
+    item.append(mono(tool.name));
+    if (tool.description) {
+      const description = document.createElement('p');
+      description.className = 'secondary';
+      description.textContent = tool.description;
+      item.append(description);
+    }
+    if (tool.inputSchema) {
+      const details = document.createElement('details');
+      details.className = 'tool-schema';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Input schema';
+      const schema = document.createElement('pre');
+      schema.append(mono(JSON.stringify(tool.inputSchema, null, 2)));
+      details.append(summary, schema);
+      item.append(details);
+    }
+    return item;
+  }));
+}
+
+function render() {
+  byId('statusLine').toggleAttribute('data-offline', !online);
+  const status = online ? 'Server online' : 'Server disconnected';
+  if (byId('statusText').textContent !== status) byId('statusText').textContent = status;
+  const version = online && model.version ? 'v' + model.version : '';
+  if (byId('statusDetail').textContent !== version) byId('statusDetail').textContent = version;
+  if (model) {
+    const d = model;
+    byId('jailWarn').hidden = !d.skipJail;
+    const activeProject = byId('activeProject');
+    if (activeProject.title !== d.project) {
+      activeProject.title = d.project;
+      activeProject.textContent = folderName(d.project);
+    }
+    if (!editingPath && pathInput.value !== d.project) pathInput.value = d.project;
+    renderChanged('recent', { paths: d.recentProjects.slice(0, 5), active: d.project }, recentEntries);
+    message('tunError', d.tunnelError || '', true);
+    byId('stUptime').textContent = 'Uptime ' + formatUptime(d.uptimeSec);
+    byId('stCalls').textContent = d.totalCalls;
+    byId('stErrors').textContent = d.totalErrors;
+    byId('stSessions').textContent = (d.mcpSessions || 0) + (d.sseSessions || 0);
+    byId('stTools').textContent = d.toolsCount;
+    renderTools();
+    const calls = d.recentCalls.slice(0, 20);
+    byId('callsTable').hidden = !calls.length;
+    byId('callsEmpty').hidden = !!calls.length;
+    byId('callsEmpty').textContent = 'Tool calls will appear here.';
+    renderChanged('callsBody', calls, items => items.map(call => row(
+      new Date(call.ts).toLocaleTimeString(), mono(call.tool), call.ok ? 'OK' : 'Error', call.ms + ' ms'
+    )));
+    byId('jobsCard').hidden = !d.jobs.length;
+    renderChanged('jobsBody', d.jobs, jobRows);
+  }
+  renderControls();
+}
+
+async function refresh() {
+  const version = ++requestVersion;
+  try {
+    const catalog = model ? (model.skipJail ? '?catalog=unrestricted' : '?catalog=jailed') : '';
+    const next = await request('dashboard' + catalog);
+    if (version !== requestVersion) return;
+    if (!next.tools && model?.tools) next.tools = model.tools;
+    if (!model && next.tunnelMode === 'none') endpointType = 'local';
+    if (model?.mcpUrl !== next.mcpUrl || model?.localMcpUrl !== next.localMcpUrl) revealed = false;
+    model = next;
+    online = true;
+  } catch {
+    if (version !== requestVersion) return;
+    online = false;
+    revealed = false;
+  }
+  render();
+}
+
+async function mutate(key, route, body, output, success, onSuccess) {
+  if (!online || pending.has(key)) return;
+  const origin = document.activeElement;
+  pending.add(key);
+  requestVersion++;
+  renderControls();
+  message(output);
+  try {
+    const result = await request(route, body);
+    if (!result.success) {
+      if (result.status === 'cancelled') {
+        message(output);
+        return;
+      }
+      if (result.status === 'busy') throw new Error('Folder picker is already open. Check your desktop.');
+      throw new Error(result.error || 'The request could not be completed.');
+    }
+    onSuccess?.(result);
+    message(output, success);
+  } catch (error) {
+    message(output, error.message, true);
+  } finally {
+    // Fetch the committed state before allowing another action on this control.
+    await refresh();
+    pending.delete(key);
+    renderControls();
+    if (document.activeElement === document.body) {
+      if (origin?.isConnected && !origin.disabled) origin.focus();
+      else if (key === 'workspace') pathInput.focus();
+    }
+  }
+}
+
+function acceptProject(result) {
+  editingPath = false;
+  pathInput.value = result.project;
+}
+
+function changeProject(path) {
+  if (!path) return;
+  return mutate('workspace', 'set-project', { path }, 'msg', 'Workspace updated.', acceptProject);
+}
+
+toolSearch.addEventListener('input', renderTools);
+document.addEventListener('keydown', event => {
+  const target = event.target;
+  if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
+  if (target.matches('input, textarea, select') || target.isContentEditable || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  byId('toolsInspector').open = true;
+  toolSearch.focus();
+});
+
+pathInput.addEventListener('input', () => { editingPath = true; });
+byId('workspaceForm').addEventListener('submit', event => {
+  event.preventDefault();
+  changeProject(pathInput.value.trim());
+});
+byId('pickBtn').addEventListener('click', async () => {
+  const button = byId('pickBtn');
+  button.textContent = 'Browsing…';
+  const timer = setTimeout(() => message('msg', 'Check your desktop for the folder picker.'), 5000);
+  await mutate('workspace', 'pick-folder', {}, 'msg', 'Workspace updated.', acceptProject);
+  clearTimeout(timer);
+  button.textContent = 'Browse';
+});
+byId('helpButton').addEventListener('click', () => byId('introCard').showModal());
+
+for (const [mode, button] of Object.entries(providerButtons)) {
+  button.addEventListener('click', () => {
+    if (model?.tunnelMode === mode && !model.tunnelError) return;
+    endpointType = mode === 'none' ? 'local' : 'public';
+    revealed = false;
+    mutate('tunnel', 'set-tunnel', { mode }, 'connectionMessage', mode === 'none' ? 'Local-only mode enabled.' : 'Tunnel provider updated.');
+  });
+}
+
+for (const [key, input] of Object.entries(controls)) {
+  input.addEventListener('change', () => {
+    if (key === 'skipJail' && input.checked) {
+      input.checked = false;
+      jailDialog.returnValue = 'cancel';
+      jailDialog.showModal();
+      return;
+    }
+    mutate(key, 'settings', { [key]: input.checked }, 'settingsMessage', 'Permissions updated.');
+  });
+}
+
+jailDialog.addEventListener('close', () => {
+  if (jailDialog.returnValue === 'confirm') {
+    controls.skipJail.checked = true;
+    mutate('skipJail', 'settings', { skipJail: true }, 'settingsMessage', 'Permissions updated.');
+  } else {
+    renderControls();
+  }
+  if (!controls.skipJail.disabled) controls.skipJail.focus();
+});
+
+for (const type of ['local', 'public']) {
+  byId(type + 'Endpoint').addEventListener('click', () => {
+    if (endpointType === type) return;
+    endpointType = type;
+    revealed = false;
+    message('connectionMessage');
+    renderControls();
+  });
+}
+
+byId('copyPairing').addEventListener('click', async () => {
+  if (!online || pending.has('pairing')) return;
+  const origin = document.activeElement;
+  pending.add('pairing');
+  renderControls();
+  try {
+    // Write the promised item during the gesture for browsers with strict activation rules.
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      const code = request('connection-code', {}).then(result => new Blob([result.code], { type: 'text/plain' }));
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': code })]);
+      } finally {
+        await code;
+      }
+    } else {
+      const { code } = await request('connection-code', {});
+      await navigator.clipboard.writeText(code);
+    }
+    message('connectionMessage', 'Pairing code copied. Expires in 5 minutes.');
+  } catch {
+    message('connectionMessage', 'Could not copy a pairing code. Check clipboard access and try again.', true);
+  } finally {
+    pending.delete('pairing');
+    renderControls();
+    const button = byId('copyPairing');
+    if (origin === button && document.activeElement === document.body && !button.disabled) button.focus();
+  }
+});
+
+byId('revealEndpoint').addEventListener('click', () => {
+  revealed = !revealed;
+  renderEndpoint();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && revealed) {
+    revealed = false;
+    renderEndpoint();
+  }
+});
+
+byId('copyEndpoint').addEventListener('click', async () => {
+  const endpoint = currentEndpoint();
+  if (!endpoint) return;
+  try {
+    await navigator.clipboard.writeText(endpoint);
+    message('connectionMessage', 'MCP link copied.');
+  } catch {
+    message('connectionMessage', 'Clipboard unavailable. Reveal the link to copy it manually.', true);
+  }
+});
+
+async function poll() {
+  if (!pending.size) await refresh();
+  setTimeout(poll, document.hidden ? 15000 : 2000);
+}
+poll();
+</script>
+</body>
+</html>

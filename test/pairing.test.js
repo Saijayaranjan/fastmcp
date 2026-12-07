@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { fixture } = require('../scripts/lib/fixture.cjs');
+const { createHash } = require('node:crypto');
+
+test('owner pairs a public OAuth client and the client refreshes its grant', async t => {
+  const app = await fixture();
+  t.after(app.close);
+  const post = (route, body, headers) => fetch(app.base + route, { method: 'POST', body, headers, redirect: 'manual' });
+  const html = await (await fetch(app.base)).text();
+  const admin = /'X-Easy-Mcp-Admin': '([0-9a-f]+)'/.exec(html)[1];
+  const { code } = await (await post('/api/connection-code', '{}', { 'x-easy-mcp-admin': admin })).json();
+  assert.equal(typeof code, 'string');
+  const callback = 'http://localhost/callback';
+  const registration = await post('/oauth/register', JSON.stringify({ redirect_uris: [callback], token_endpoint_auth_method:'none' }));
+  assert.equal(registration.status, 201);
+  const { client_id } = await registration.json();
+  const verifier = 'a'.repeat(64);
+  const challenge = createHash('sha256').update(verifier).digest('base64url');
+  const route = '/oauth/authorize?' + new URLSearchParams({ client_id, redirect_uri:callback, response_type:'code', code_challenge:challenge, code_challenge_method:'S256' });
+  assert.match(await (await fetch(app.base + route)).text(), /Approve this connection/);
+  const grant = await post(route, new URLSearchParams({pairing:code}));
+  assert.equal(grant.status, 302);
+  const authCode = new URL(grant.headers.get('location')).searchParams.get('code');
+  const exchange = await post('/oauth/token',new URLSearchParams({client_id, redirect_uri:callback,code:authCode, code_verifier:verifier}));
+  assert.equal(exchange.status, 200);
+  const { refresh_token } = await exchange.json();
+  const fresh = await post('/oauth/token', new URLSearchParams({client_id, grant_type:'refresh_token',refresh_token}));
+  assert.equal(fresh.status, 200);
+  assert.equal((await fresh.json()).refresh_token, refresh_token);
+});
